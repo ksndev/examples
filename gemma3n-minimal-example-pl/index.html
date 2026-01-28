@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <script type="module">
+        import { FilesetResolver, LlmInference } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-genai@latest';
+
+        const SYSTEM_PROMPT = "You are a helpful assistant. Answer in Polish. Be concise.";
+        const MODEL_FILE = 'gemma-3n-E2B-it-int4-Web.litertlm';
+
+        let llmInference;
+
+        async function init() {
+            const fileset = await FilesetResolver.forGenAiTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-genai@latest/wasm');
+            llmInference = await LlmInference.createFromOptions(fileset, {
+                baseOptions: { modelAssetPath: MODEL_FILE },
+                maxTokens: 512,
+                temperature: 0.7
+            });
+            console.log('Model załadowany');
+        }
+
+        async function ask(question) {
+            const prompt = `${SYSTEM_PROMPT}\n<start_of_turn>user\n${question}<end_of_turn>\n<start_of_turn>model\n`;
+            let response = '';
+
+            await llmInference.generateResponse(prompt, (chunk, done) => {
+                response += chunk;
+                if (done) console.log('Odpowiedź:', response);
+            });
+        }
+
+        await init();
+        ask('Co nowego w AI edge?');
+    </script>
+</body>
+</html>

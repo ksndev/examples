@@ -1,2 +1,1 @@
-# examples
-Public examples
+Repo with public examples.
